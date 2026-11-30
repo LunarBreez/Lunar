@@ -382,9 +382,45 @@ pub static GLOSSARY: &[GlossaryEntry] = &[
     },
     GlossaryEntry {
         term: "NetBIOS",
-        aliases: &["netbios", "nbns", "nbss", "nbt"],
+        aliases: &["netbios", "nbns", "nbds", "nbss", "nbt"],
         category: GlossaryCategory::ApplicationIt,
-        definition: "Ancienne API réseau Windows pour le partage de fichiers et la résolution de noms locale (ports 137–139). Souvent bavarde en broadcast.",
+        definition: "Ancienne API réseau Windows pour le partage de fichiers et la résolution de noms locale (ports 137–139). Souvent bavarde en broadcast. Trois services : les noms (NBNS, UDP 137), les datagrammes (NBDS, UDP 138 : annonces et élections du voisinage réseau) et les sessions (NBSS, TCP 139).",
+    },
+    GlossaryEntry {
+        term: "DCE/RPC",
+        aliases: &["dcerpc", "msrpc", "dcom"],
+        category: GlossaryCategory::ApplicationIt,
+        definition: "Appel de procédure distante de DCE, que Windows reprend sous le nom MSRPC et sur lequel repose DCOM. La connexion s'ouvre sur TCP 135, puis se poursuit sur un port attribué à la volée. Administration à distance, réplication Active Directory, OPC classique.",
+    },
+    GlossaryEntry {
+        term: "ONC RPC",
+        aliases: &["oncrpc", "sunrpc", "portmapper", "nfs"],
+        category: GlossaryCategory::ApplicationIt,
+        definition: "Appel de procédure distante de Sun (RFC 5531) : le transport de NFS (port 2049), du portmapper (port 111) et du montage de partages Unix. En clair, souvent sans authentification forte.",
+    },
+    GlossaryEntry {
+        term: "NMF",
+        aliases: &["nmf", "mcnmf", "nettcp"],
+        category: GlossaryCategory::ApplicationIt,
+        definition: ".NET Message Framing : tramage des liaisons WCF net.tcp entre applications .NET. Pas de port réservé ; l'adresse du service appelé est lisible à l'ouverture de la connexion.",
+    },
+    GlossaryEntry {
+        term: "RTP",
+        aliases: &["rtp", "srtp"],
+        category: GlossaryCategory::ApplicationIt,
+        definition: "Real-time Transport Protocol (RFC 3550) : transport de la voix et de la vidéo en temps réel sur UDP, sur des ports négociés par la signalisation (SIP, Skinny). N'est reconnu que sur un port déclaré. Sa variante chiffrée, SRTP, garde le même en-tête.",
+    },
+    GlossaryEntry {
+        term: "RTCP",
+        aliases: &["rtcp", "srtcp"],
+        category: GlossaryCategory::ApplicationIt,
+        definition: "RTP Control Protocol (RFC 3550) : rapports de qualité (pertes, gigue) et identité des participants, qui accompagnent un flux RTP, en général sur le port voisin.",
+    },
+    GlossaryEntry {
+        term: "Skinny",
+        aliases: &["skinny", "sccp"],
+        category: GlossaryCategory::ApplicationIt,
+        definition: "Skinny Client Control Protocol : signalisation des téléphones IP Cisco vers leur serveur d'appel (TCP 2000). En clair. À ne pas confondre avec le SCCP de la signalisation SS7.",
     },
     GlossaryEntry {
         term: "SMB",
@@ -825,7 +861,7 @@ mod tests {
     }
 
     #[test]
-    fn glossaire_95_entrees() {
-        assert_eq!(GLOSSARY.len(), 95);
+    fn glossaire_101_entrees() {
+        assert_eq!(GLOSSARY.len(), 101);
     }
 }

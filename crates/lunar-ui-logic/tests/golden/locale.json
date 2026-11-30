@@ -3346,8 +3346,43 @@
    "netbios",
    "netbios",
    "nbns",
+   "nbds",
    "nbss",
    "nbt"
+  ],
+  [
+   "dcerpc",
+   "dcerpc",
+   "msrpc",
+   "dcom"
+  ],
+  [
+   "oncrpc",
+   "oncrpc",
+   "sunrpc",
+   "portmapper",
+   "nfs"
+  ],
+  [
+   "nmf",
+   "nmf",
+   "mcnmf",
+   "nettcp"
+  ],
+  [
+   "rtp",
+   "rtp",
+   "srtp"
+  ],
+  [
+   "rtcp",
+   "rtcp",
+   "srtcp"
+  ],
+  [
+   "skinny",
+   "skinny",
+   "sccp"
   ],
   [
    "smb",

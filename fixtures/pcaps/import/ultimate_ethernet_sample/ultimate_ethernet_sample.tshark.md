@@ -10,7 +10,7 @@
 | Source | Rows/frames | Packet count | Total bytes | Result |
 |---|---:|---:|---:|---|
 | PCAP | 328 | 328 | 96622 | - |
-| `ultimate_ethernet_sample.csv` | 222 | 328 | 96622 | **PASS** |
+| `ultimate_ethernet_sample.csv` | 223 | 328 | 96622 | **PASS** |
 
 ## Capture metadata
 
