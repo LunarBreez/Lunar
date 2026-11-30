@@ -14,7 +14,7 @@ members = [
 edition = "2024"
 rust-version = "1.97.1"
 license = "AGPL-3.0-only"
-version = "0.1.0"
+version = "0.2.0"
 
 # Pas de panic évitable dans le code livré, documentation complète ;
 # clippy.toml autorise unwrap, expect et panic dans les tests.

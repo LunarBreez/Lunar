@@ -3,7 +3,7 @@
 Les versions suivent le format `## **[X.Y.Z] - AAAA-MM-JJ**`. L'entrée
 « Changelog » du menu Aide affiche la plus récente.
 
-## Non publié
+## **[0.2.0] - 2026-11-30**
 
 - **Protocoles** : ModbusUDP, Java RMI et SIP sont reconnus (packet_parser
   13.2.0) dans la matrice, le graphe, la synthèse et le glossaire.
