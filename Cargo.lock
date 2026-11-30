@@ -3481,7 +3481,7 @@ checksum = "4050469837a6ff301cd14c1f8f24f88549e6d548f24f64e2148eb0f72cebc51f"
 
 [[package]]
 name = "lunar"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chrono",
  "env_filter",
@@ -3505,7 +3505,7 @@ dependencies = [
 
 [[package]]
 name = "lunar-engine"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chrono",
  "crossbeam",
@@ -3527,7 +3527,7 @@ dependencies = [
 
 [[package]]
 name = "lunar-flows-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "calamine",
  "chrono",
@@ -3542,7 +3542,7 @@ dependencies = [
 
 [[package]]
 name = "lunar-ui-logic"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "icu_collator",
  "icu_locale_core",

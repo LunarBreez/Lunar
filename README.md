@@ -198,17 +198,17 @@ DBUS_SESSION_BUS_ADDRESS -u XAUTHORITY`).
 Pour publier une version :
 
 ```bash
-git tag -a v0.1.0 -m "LUNAR 0.1.0" && git push origin v0.1.0
+git tag -a v0.2.0 -m "LUNAR 0.2.0" && git push origin v0.2.0
 ```
 
 Pour vérifier une archive :
 
 ```bash
 sha256sum -c --ignore-missing SHA256SUMS
-gh attestation verify lunar-0.1.0-x86_64-linux-gnu.tar.gz --repo LunarBreez/Lunar
-cosign verify-blob lunar-0.1.0-x86_64-linux-gnu.tar.gz \
-  --bundle lunar-0.1.0-x86_64-linux-gnu.tar.gz.sigstore.json \
-  --certificate-identity "https://github.com/LunarBreez/Lunar/.github/workflows/release.yml@refs/tags/v0.1.0" \
+gh attestation verify lunar-0.2.0-x86_64-linux-gnu.tar.gz --repo LunarBreez/Lunar
+cosign verify-blob lunar-0.2.0-x86_64-linux-gnu.tar.gz \
+  --bundle lunar-0.2.0-x86_64-linux-gnu.tar.gz.sigstore.json \
+  --certificate-identity "https://github.com/LunarBreez/Lunar/.github/workflows/release.yml@refs/tags/v0.2.0" \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
