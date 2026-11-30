@@ -4317,9 +4317,9 @@ dependencies = [
 
 [[package]]
 name = "packet_parser"
-version = "13.2.0"
+version = "13.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d458112355087f18939e5f5647ed5fac8e0860f9e035dacc6495b8e7d4aa8583"
+checksum = "cae72d20fbf354a0f0e438b55a84c6156367056d17f12d9156addef2c0e71fc9"
 dependencies = [
  "serde",
  "thiserror 2.0.21",

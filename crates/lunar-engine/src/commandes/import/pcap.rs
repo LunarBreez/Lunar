@@ -1235,18 +1235,38 @@ mod tests {
             );
         }
 
-        // Le graphe porte la parenté père/fils : chaque arête CAPWAP connaît
-        // l'id de son tunnel, et des arêtes internes portent les ids des
-        // tunnels qui les transportent (surbrillance au survol côté front).
+        // Le graphe porte la parenté père/fils : les arêtes CAPWAP connaissent
+        // les ids de leurs tunnels, tous et eux seuls, et des arêtes internes
+        // portent les ids des tunnels qui les transportent (surbrillance au
+        // survol côté front).
         let capwap_edges: Vec<_> = graph
             .edges
             .values()
             .filter(|e| e.label == "CAPWAP")
             .collect();
         assert!(!capwap_edges.is_empty(), "arêtes CAPWAP attendues");
+        let edge_ids: std::collections::BTreeSet<&str> = capwap_edges
+            .iter()
+            .flat_map(|e| e.encap_ids.iter().map(String::as_str))
+            .collect();
+        let row_ids: std::collections::BTreeSet<&str> = outer.keys().map(String::as_str).collect();
+        assert_eq!(
+            edge_ids, row_ids,
+            "les arêtes CAPWAP portent les ids des lignes externes, sans en perdre ni en inventer"
+        );
+        // Depuis packet_parser 13.3.0, un datagramme CAPWAP que le tunnel ne
+        // décapsule pas (contrôle sur UDP 5246, DTLS, keep-alive) porte la
+        // même étiquette : son arête n'a pas d'id, et ses paquets ne comptent
+        // dans aucun tunnel.
         assert!(
-            capwap_edges.iter().all(|e| !e.encap_ids.is_empty()),
-            "chaque arête CAPWAP doit porter au moins un id de tunnel"
+            capwap_edges.iter().any(|e| e.encap_ids.is_empty()),
+            "la capture porte aussi du CAPWAP non décapsulé, sans id de tunnel"
+        );
+        assert!(
+            rows.iter().any(|row| {
+                row.application_protocol.as_deref() == Some("CAPWAP") && row.encap_id.is_empty()
+            }),
+            "ligne CAPWAP hors tunnel attendue"
         );
         let linked_inner = graph
             .edges

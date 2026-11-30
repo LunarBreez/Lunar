@@ -7,6 +7,16 @@ Les versions suivent le format `## **[X.Y.Z] - AAAA-MM-JJ**`. L'entrée
 
 - **Protocoles** : ModbusUDP, Java RMI et SIP sont reconnus (packet_parser
   13.2.0) dans la matrice, le graphe, la synthèse et le glossaire.
+- **Protocoles** : Kerberos, LDAP, Syslog, DCE/RPC, ONC RPC (NFS, portmapper),
+  NBDS, Skinny, NMF, RTCP et RTP sont reconnus (packet_parser 13.4.1). RTP ne
+  l'est que sur un port déclaré : sans cela ses flux restent `Unknown`.
+- **CAPWAP** : le contrôle, les keep-alive et les échanges DTLS d'un tunnel
+  CAPWAP (UDP 5246 et 5247) sont étiquetés `CAPWAP` au lieu de `Unknown`.
+  Ces paquets ne transportent rien : ils n'ont pas d'identifiant de tunnel,
+  et une ligne CAPWAP peut désormais n'être qu'en partie dans un tunnel
+  (`encap_id` de la forme `id:n`).
+- **Import PCAP** : le décodage des trames est environ trois fois plus rapide
+  (packet_parser 13.4.1), à résultat identique.
 - **Matrices hostiles** : les comptes de paquets saturent au lieu de déborder
   quand un fichier importé annonce des totaux au-delà de la capacité d'un
   compteur.

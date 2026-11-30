@@ -24,12 +24,12 @@ La fixture résultante couvre 112 libellés de protocole TShark avec 328 trames
 et 96 622 octets. Le rapport `ultimate_ethernet_sample.tshark.md` contient
 l'inventaire paquet par paquet, la hiérarchie des protocoles, les conversations
 et les endpoints. Sa vérification agrégée donne **PASS** face au snapshot LFMS :
-220 lignes externes, 328 paquets et 96 622 octets. Les 6 lignes internes de
+223 lignes externes, 328 paquets et 96 622 octets. Les 7 lignes internes de
 tunnel (GRE-dans-GRE, IPv6 dans GRE, 6in4), jointes à leur ligne externe par
 `encap_id`, décrivent une seconde fois les mêmes trames et ne sont pas
 totalisées.
 
-Le test Rust compare ensuite les 226 lignes LFMS complètes et vérifie un second
+Le test Rust compare ensuite les 230 lignes LFMS complètes et vérifie un second
 export octet par octet. TShark et LUNAR n'ont pas la même taxonomie applicative ;
 le CSV fige donc aussi la projection LFMS détaillée attendue.
 Depuis packet_parser 11.4.0, les réponses RIPv2 des trames 69 et 75 (UDP 520
@@ -46,6 +46,18 @@ Depuis la 12.0.0 (montée en 13.2.0), les trames 326 à 328 (Modbus sur UDP 502)
 sont étiquetées `ModbusUDP` et non plus `Unknown`, comme le `Modbus/UDP` de
 TShark. Depuis la 13.2.0, les trames 164 à 167 et 171 (SIP sur UDP 5060) sont
 étiquetées `SIP` et non plus `Unknown`, comme chez TShark.
+Depuis la 13.3.0 (montée en 13.4.1), les trames 34 à 42 (CAPWAP sur UDP 5246
+et 5247 : contrôle, keep-alive et trames 802.11 de gestion) sont étiquetées
+`CAPWAP` et non plus `Unknown`, sans ligne interne ni `encap_id` : rien n'y est
+décapsulé. Les trames 273 à 276, 278 à 281 et 283 à 288 sont étiquetées
+`DCE/RPC` (`DCERPC` et `EPM` chez TShark) ; la trame 277, un segment de suite
+que TShark laisse aussi en `TCP`, reste `Unknown` et occupe désormais sa propre
+ligne, d'où une ligne externe de plus. Depuis la 13.4.0, les trames 257 à 259
+sont étiquetées `Kerberos` (`KRB5`), les trames 260 à 262, 267 et 269 `LDAP`
+(TShark nomme `CLDAP` la variante UDP), et les trames 78, 79, 100 et 211 à 213
+`Syslog` ; TShark prend les trois dernières, sur TCP 514, pour du `RSH`. Les
+trames RTP 168 à 170 restent `Unknown` : le parser ne reconnaît RTP que sur un
+port déclaré.
 Le préambule du snapshot porte la période observée
 (`first_seen=2009-05-04T07:34:16.122475Z last_seen=2026-05-23T14:38:36.109585Z`),
 identique aux premier et dernier paquets que donne `capinfos -a -e`.

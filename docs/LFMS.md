@@ -126,6 +126,12 @@ L'identifiant est partagé entre la ligne externe (le tunnel, ex. CAPWAP) et
 ses lignes internes (le trafic décapsulé), dans les deux sens. La somme des
 `n` d'un tunnel sur les lignes filles égale le compteur de sa ligne externe.
 
+La ligne externe suit la même règle : quand une partie seulement de ses
+paquets est décapsulée, elle s'écrit `id:n`, et ce `n` est son compteur pour
+le tunnel. C'est le cas d'une ligne CAPWAP de données (UDP 5247) qui porte
+aussi des keep-alive et des trames 802.11 de gestion. Une ligne CAPWAP de
+contrôle (UDP 5246) ne décapsule rien : sa colonne reste vide.
+
 ### `origin` — provenance
 
 Noms des fichiers ayant observé la conversation, joints par `|` quand la

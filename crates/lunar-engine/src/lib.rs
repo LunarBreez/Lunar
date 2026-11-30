@@ -885,6 +885,17 @@ mod tests {
             .filter(|(_, edge)| edge.label.eq_ignore_ascii_case("CAPWAP"))
             .map(|(key, _)| key.clone())
             .collect();
+        // Depuis packet_parser 13.3.0, un datagramme CAPWAP que le tunnel ne
+        // décapsule pas (contrôle sur UDP 5246, DTLS, keep-alive) porte la
+        // même étiquette : le filtre de protocole le prend aussi, sur des
+        // arêtes et des lignes sans identifiant de tunnel.
+        assert!(
+            graph
+                .edges
+                .values()
+                .any(|edge| edge.label.eq_ignore_ascii_case("CAPWAP") && edge.encap_ids.is_empty()),
+            "la capture porte aussi du CAPWAP non décapsulé"
+        );
         let inner: HashSet<String> = graph
             .edges
             .iter()
@@ -894,10 +905,32 @@ mod tests {
         assert!(!outer.is_empty(), "la capture porte des tunnels CAPWAP");
         assert!(!inner.is_empty(), "et du trafic décapsulé");
         let all_ids = tunnel_ids(&source);
-        let tunnelled: Vec<Line> = lines_of(&source)
+        // Ce que les deux exports couvrent à eux deux : le CAPWAP, décapsulé
+        // ou non, et ce que les tunnels transportent.
+        let mut tunnelled: Vec<Line> = source
+            .flow_matrix
+            .lock()
+            .unwrap()
+            .to_flat_vec()
             .into_iter()
-            .filter(|line| !line.2.is_empty())
+            .filter(|row| {
+                !row.encap_id.is_empty() || row.application_protocol.as_deref() == Some("CAPWAP")
+            })
+            .map(|row| {
+                (
+                    row.ip_source,
+                    row.ip_destination,
+                    row.encap_id,
+                    row.count,
+                    row.total_bytes,
+                )
+            })
             .collect();
+        tunnelled.sort();
+        assert!(
+            tunnelled.iter().any(|line| line.2.is_empty()),
+            "lignes CAPWAP hors tunnel attendues"
+        );
 
         let reimport = |paths: Vec<&std::path::Path>| {
             let lunar = Lunar::new(root.paths()).unwrap();
@@ -935,8 +968,13 @@ mod tests {
             outer_graph
                 .edges
                 .values()
-                .all(|edge| edge.label.eq_ignore_ascii_case("CAPWAP") && !edge.encap_ids.is_empty()),
-            "chaque tunnel garde son identifiant, sans ligne interne"
+                .all(|edge| edge.label.eq_ignore_ascii_case("CAPWAP")),
+            "aucune ligne interne"
+        );
+        assert_eq!(
+            tunnel_ids(&outer_only),
+            all_ids,
+            "chaque tunnel garde son identifiant"
         );
 
         // Le contenu sans son tunnel : identifiants orphelins, gardés.

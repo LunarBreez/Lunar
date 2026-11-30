@@ -24,8 +24,8 @@ use sha2::{Digest, Sha256};
 
 const EXPECTED_PACKETS: usize = 328;
 const EXPECTED_BYTES: u64 = 96_622;
-const EXPECTED_ROWS: usize = 229;
-const EXPECTED_OUTER_ROWS: usize = 222;
+const EXPECTED_ROWS: usize = 230;
+const EXPECTED_OUTER_ROWS: usize = 223;
 const EXPECTED_INNER_FLOWS: usize = 7;
 const EXPECTED_COMMON_PACKETS: u64 = 313;
 const EXPECTED_COMMON_BYTES: u64 = 94_091;

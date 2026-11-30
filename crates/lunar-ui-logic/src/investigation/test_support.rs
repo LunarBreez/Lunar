@@ -5,15 +5,16 @@ use std::collections::BTreeSet;
 use lunar_flows_core::graph::{Edge, GraphData, Node};
 
 /// Libellés de protocole applicatif que le parser peut émettre (règles de
-/// `parse/application/protocol.rs`, packet_parser 13.2.0) : un libellé ajouté ici
+/// `parse/application/protocol.rs`, packet_parser 13.4.1) : un libellé ajouté ici
 /// fait échouer les tests du glossaire et de la table des usages tant qu'il
 /// n'est ni défini ni classé.
-pub const PARSER_APPLICATION_LABELS: [&str; 48] = [
+pub const PARSER_APPLICATION_LABELS: [&str; 58] = [
     "AMS",
     "ASTERIX",
     "BACnet/IP",
     "Bitcoin",
     "COTP",
+    "DCE/RPC",
     "DHCP",
     "DHCPv6",
     "DIS",
@@ -27,16 +28,21 @@ pub const PARSER_APPLICATION_LABELS: [&str; 48] = [
     "IEC 104",
     "IKE",
     "Java RMI",
+    "Kerberos",
+    "LDAP",
     "LLMNR",
     "mDNS",
     "ModbusTCP",
     "ModbusUDP",
     "MQTT",
     "NAT-keepalive",
+    "NBDS",
     "NBNS",
     "NBSS",
+    "NMF",
     "NNTP",
     "NTP",
+    "ONC RPC",
     "OPC UA",
     "OpenVPN",
     "PostgreSQL",
@@ -44,15 +50,19 @@ pub const PARSER_APPLICATION_LABELS: [&str; 48] = [
     "QUIC",
     "RADIUS",
     "RDP",
+    "RTCP",
+    "RTP",
     "RTPS",
     "S7Comm",
     "SIP",
+    "Skinny",
     "SMTP",
     "SNMP",
     "SRVLOC",
     "SSDP",
     "SSH",
     "STANAG 5066",
+    "Syslog",
     "TLS",
     "UMAS",
     "Valmet DNA",
@@ -60,7 +70,10 @@ pub const PARSER_APPLICATION_LABELS: [&str; 48] = [
 ];
 
 /// Libellés de tunnel (`parse/tunnel/mod.rs`), qui deviennent aussi le
-/// protocole affiché d'un flux encapsulant.
+/// protocole affiché d'un flux encapsulant. Depuis packet_parser 13.3.0,
+/// `CAPWAP` étiquette aussi les datagrammes que le tunnel ne décapsule pas
+/// (contrôle, DTLS, keep-alive) : le libellé seul ne dit plus qu'un flux
+/// porte un tunnel, `encap_ids` le dit.
 pub const PARSER_TUNNEL_LABELS: [&str; 6] =
     ["CAPWAP", "VXLAN", "Geneve", "GTP-U", "GRE", "IP-in-IP"];
 

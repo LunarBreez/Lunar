@@ -186,6 +186,20 @@ const TABLE: &[(&str, Option<UsageCategory>, Confidentiality)] = &[
     ("ModbusUDP", Some(U::IndustrialAndOperational), P),
     ("Java RMI", None, P),
     ("SIP", None, P),
+    // packet_parser 13.3.0 à 13.4.1. Indéterminé là où le protocole chiffre
+    // ou non selon ce qui a été négocié : SRTP garde l'en-tête de RTP, LDAP
+    // et DCE/RPC scellent leurs messages après l'authentification, Kerberos
+    // montre les noms et chiffre les tickets.
+    ("RTP", None, I),
+    ("RTCP", None, I),
+    ("NMF", None, I),
+    ("DCE/RPC", None, I),
+    ("Skinny", None, P),
+    ("LDAP", Some(U::AdministrationAndMonitoring), I),
+    ("Kerberos", Some(U::AdministrationAndMonitoring), I),
+    ("Syslog", Some(U::AdministrationAndMonitoring), P),
+    ("NBDS", Some(U::NamesAndDiscovery), P),
+    ("ONC RPC", Some(U::FilesAndDatabases), P),
     // Tunnels (`parse/tunnel/mod.rs`) : le contenu est un autre niveau.
     ("CAPWAP", Some(U::TunnelsAndVpn), I),
     ("VXLAN", Some(U::TunnelsAndVpn), I),
