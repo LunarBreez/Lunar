@@ -43,7 +43,7 @@ cargo fuzz run --target x86_64-unknown-linux-gnu pcap_reader -- -max_len=262144
 est compilé pour musl et vise cette cible par défaut, que les sanitizers
 refusent. `script/fuzz/smoke.sh` donne de lui-même la cible de l'hôte.
 
-La CI exécute les quatre cibles avec un budget borné à chaque push (job
+La CI exécute les cinq cibles avec un budget borné à chaque push (job
 « Fuzzing borné » de `ci.yml`) ; un crash y dépose son entrée dans l'artefact
 `fuzz-artifacts`.
 
@@ -75,13 +75,10 @@ défaut corrigé ne revienne pas.
   feuille est maintenant lue cellule par cellule, dans des bornes (256
   colonnes, 1 048 576 lignes, 8 millions de cellules).
 - `xlsx_reader/reference_de_cellule_debordante.feuille` : référence de
-  cellule `AAAAAAAAAA2`, dont calamine 0.38.0 calcule la colonne sans
-  contrôle de débordement. **Défaut amont, non corrigé** : panic dans une
-  compilation à contrôles de débordement (tests, fuzzing) ; dans le binaire
-  livré, compilé sans, la colonne aberrante est refusée par les bornes
-  ci-dessus. La cible tolère ce seul panic, reconnu à son emplacement et à
-  son message ; il faudra retirer cette tolérance quand calamine sera
-  corrigé.
+  cellule `AAAAAAAAAA2`, dont calamine 0.38.0 calculait la colonne sans
+  contrôle de débordement : panic dans une compilation à contrôles de
+  débordement (tests, fuzzing). Corrigé en amont par calamine 0.39.0, qui
+  refuse la référence ; la cible ne tolère plus aucun panic.
 
 ## Dépendances
 

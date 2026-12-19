@@ -59,6 +59,16 @@ stub() {
     >"$dir/.cargo-checksum.json"
 }
 
+# Vrai si le dossier est une coquille laissée par `stub` : deux fichiers
+# seulement dans ses sommes, et une bibliothèque vide.
+is_stub() {
+  local dir="$1" lib
+  [[ -f "$dir/.cargo-checksum.json" ]] || return 1
+  [[ "$(jq '.files | length' "$dir/.cargo-checksum.json")" -eq 2 ]] || return 1
+  lib="$(jq -r '.files | keys[] | select(. != "Cargo.toml")' "$dir/.cargo-checksum.json")"
+  [[ -f "$dir/$lib" && ! -s "$dir/$lib" ]]
+}
+
 # `cargo vendor` ignore la redirection de .cargo/config.toml : il télécharge
 # depuis crates.io, vérifie les sommes des Cargo.lock, et retire de vendor/ les
 # crates devenus inutiles. Les crates qu'aucune cible livrée ne demande
@@ -73,6 +83,21 @@ vendor() {
   needed_by "$fuzz/Cargo.toml" "${targets[0]}" >>"$work/needed"
   sort -u -o "$work/needed" "$work/needed"
   [[ -s "$work/needed" ]] || { echo "aucun crate demandé : liste des cibles ?" >&2; exit 1; }
+  # Un crate vidé lors d'un passage précédent peut être devenu utile (une
+  # dépendance mise à jour le demande désormais sur une cible livrée). cargo
+  # vendor le croit à jour, puisque sa coquille garde la somme du paquet : il
+  # faut la retirer pour qu'il en reprenne les sources.
+  local name restored=0
+  while IFS= read -r name; do
+    if is_stub "vendor/$name"; then
+      rm -rf "vendor/$name"
+      restored=$((restored + 1))
+    fi
+  done <"$work/needed"
+  if [[ "$restored" -gt 0 ]]; then
+    cargo vendor --quiet --locked --versioned-dirs --sync "$fuzz/Cargo.toml" vendor >/dev/null
+    echo "$restored crate(s) vidé(s) redevenu(s) utile(s) : sources reprises sur crates.io."
+  fi
   for dir in vendor/*/; do
     dir="${dir%/}"
     if ! grep -qxF -- "${dir#vendor/}" "$work/needed"; then

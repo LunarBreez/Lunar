@@ -267,7 +267,7 @@ version = "0.18.2"
 criteria = "safe-to-deploy"
 
 [[exemptions.calamine]]
-version = "0.38.0"
+version = "0.39.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.calloop]]
@@ -288,6 +288,10 @@ criteria = "safe-to-deploy"
 
 [[exemptions.cc]]
 version = "1.11.2"
+criteria = "safe-to-deploy"
+
+[[exemptions.cfb]]
+version = "0.16.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.cfg-if]]
@@ -1627,7 +1631,7 @@ version = "1.1.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.serde_json]]
-version = "1.0.154"
+version = "1.0.157"
 criteria = "safe-to-deploy"
 
 [[exemptions.serde_repr]]

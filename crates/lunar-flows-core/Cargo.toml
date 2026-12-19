@@ -22,7 +22,7 @@ xlsx = ["dep:calamine"]
 workspace = true
 
 [dependencies]
-calamine = { version = "=0.38.0", default-features = false, features = ["dates"], optional = true }
+calamine = { version = "=0.39.0", default-features = false, features = ["dates"], optional = true }
 chrono = "0.4.45"
 csv = "1.4.0"
 log = "0.4.33"

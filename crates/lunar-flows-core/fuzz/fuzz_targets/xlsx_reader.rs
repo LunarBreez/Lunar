@@ -21,39 +21,6 @@ impl Drop for FuzzWorkbook {
     }
 }
 
-/// Défaut amont connu, toléré par la cible : calamine 0.38.0 calcule la
-/// colonne et la ligne d'une référence de cellule sans contrôle de
-/// débordement (`AAAAAAAAAA2`). cargo-fuzz compile avec ces contrôles, d'où
-/// un panic ; le binaire livré est compilé sans, la valeur aberrante qui en
-/// sort est alors refusée par les bornes de lunar-flows-core. Tout autre
-/// panic, de calamine ou de LUNAR, reste un crash.
-fn is_known_calamine_overflow(info: &std::panic::PanicHookInfo<'_>) -> bool {
-    let in_calamine = info
-        .location()
-        .is_some_and(|location| location.file().contains("/calamine-0.38.0/src/xlsx/mod.rs"));
-    let message = info
-        .payload()
-        .downcast_ref::<&str>()
-        .copied()
-        .or_else(|| info.payload().downcast_ref::<String>().map(String::as_str))
-        .unwrap_or_default();
-    in_calamine && message.starts_with("attempt to multiply with overflow")
-}
-
-/// Remplace, une fois, le crochet de panic de libFuzzer (qui interrompt le
-/// processus) par un crochet qui laisse se dérouler le seul défaut connu.
-fn tolerate_known_calamine_overflow() {
-    static ONCE: std::sync::Once = std::sync::Once::new();
-    ONCE.call_once(|| {
-        let abort_on_panic = std::panic::take_hook();
-        std::panic::set_hook(Box::new(move |info| {
-            if !is_known_calamine_overflow(info) {
-                abort_on_panic(info);
-            }
-        }));
-    });
-}
-
 /// Sépare, dans une entrée « feuille », le XML de la feuille de celui de la
 /// table des chaînes partagées (facultative).
 const SHARED_STRINGS_MARKER: &[u8] = b"\n<!--LUNAR-SHARED-STRINGS-->\n";
@@ -185,14 +152,9 @@ fuzz_target!(|data: &[u8]| {
         return;
     }
 
-    tolerate_known_calamine_overflow();
-    let _ = std::panic::catch_unwind(|| {
-        if let Ok(matrix) = merge_matrix_files(std::slice::from_ref(&file.0)) {
-            let _ = matrix.to_flat_vec();
-            let _ = GraphData::from_flow_matrix(&matrix);
-        }
-    });
-    let _ = std::panic::catch_unwind(|| {
-        let _ = first_sheet_as_csv(&file.0, 3, 2);
-    });
+    if let Ok(matrix) = merge_matrix_files(std::slice::from_ref(&file.0)) {
+        let _ = matrix.to_flat_vec();
+        let _ = GraphData::from_flow_matrix(&matrix);
+    }
+    let _ = first_sheet_as_csv(&file.0, 3, 2);
 });

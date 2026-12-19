@@ -8,7 +8,7 @@ use std::path::Path;
 
 use std::collections::BTreeMap;
 
-use calamine::{Data, DataType, Reader, Xlsx, open_workbook};
+use calamine::{Data, DataType, Reader, Xlsx, XlsxError, open_workbook};
 use packet_parser::LinkType;
 
 use crate::lfms;
@@ -94,7 +94,17 @@ fn first_sheet(path: &Path) -> Result<Sheet> {
 
     let mut rows: BTreeMap<u32, Vec<Data>> = BTreeMap::new();
     let mut kept = 0usize;
-    while let Some(cell) = cells.next_cell().map_err(|error| unreadable(&error))? {
+    while let Some(cell) = cells.next_cell().map_err(|error| match error {
+        // calamine refuse lui-même une référence hors des limites d'une
+        // feuille, avant les bornes ci-dessous : même refus, dit en clair.
+        XlsxError::RowNumberOverflow => {
+            invalid(path, "cellule au-delà de la dernière ligne d'une feuille")
+        }
+        XlsxError::ColumnNumberOverflow => {
+            invalid(path, "cellule au-delà de la dernière colonne d'une feuille")
+        }
+        other => unreadable(&other),
+    })? {
         let (row, column) = cell.get_position();
         let value = Data::from(cell.get_value().clone());
         if value.is_empty() {
@@ -401,7 +411,7 @@ mod tests {
             .expect_err("hors feuille")
             .to_string();
         assert!(
-            message.contains("cellule en ligne 1048577 : au-delà de la dernière ligne"),
+            message.contains("au-delà de la dernière ligne d'une feuille"),
             "{message}"
         );
     }
