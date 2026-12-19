@@ -86,7 +86,7 @@ mod imp {
     /// échoue ou si le chemin dépasse 260 caractères UTF-16.
     fn system_directory() -> Option<PathBuf> {
         let mut buffer = vec![0u16; 260];
-        // SAFETY : le tampon est valide et sa taille est passée à l'appel.
+        // SAFETY: le tampon est valide et sa taille est passée à l'appel.
         let len = unsafe { GetSystemDirectoryW(buffer.as_mut_ptr(), buffer.len() as u32) };
         if len == 0 || len as usize >= buffer.len() {
             return None;
@@ -99,7 +99,7 @@ mod imp {
     /// dossier et à `System32` ; vrai si le module est chargé.
     fn load_library(path: &Path) -> bool {
         let wide: Vec<u16> = path.as_os_str().encode_wide().chain(Some(0)).collect();
-        // SAFETY : `wide` est une chaîne UTF-16 terminée par zéro, vivante
+        // SAFETY: `wide` est une chaîne UTF-16 terminée par zéro, vivante
         // pendant l'appel ; aucun autre pointeur n'est passé.
         let module = unsafe {
             LoadLibraryExW(

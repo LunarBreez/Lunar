@@ -23,6 +23,12 @@ Pour les bugs, les questions et les demandes d'évolution, ouvrez une
 pas d'issue publique : suivez la [politique de sécurité](SECURITY.md)
 (signalement privé).
 
+Le développement suit les pratiques de l'IEC 62443-4-1 et le produit est
+confronté aux exigences de l'IEC 62443-4-2 : contexte, modèle de menaces,
+exigences tracées jusqu'aux tests, guide de sécurité et écarts connus sont
+dans [`docs/securite/`](docs/securite/README.md). Avant d'installer LUNAR sur
+un poste de relevé, lisez le [guide de sécurité](docs/securite/guide.md).
+
 ## Construire et lancer
 
 Prérequis Linux :
@@ -34,9 +40,13 @@ Prérequis Linux :
 - GTK 3 pour les dialogues de fichiers.
 
 ```bash
-cargo build --release --locked -p lunar
+script/build-release.sh
 ./target/release/lunar
 ```
+
+`script/build-release.sh` est `cargo build --release --locked -p lunar` avec
+les chemins du poste ramenés à des préfixes fixes : c'est la compilation
+reproductible de la release (voir « Build reproductible »).
 
 - `--version`, `--help` : répondent sans ouvrir de fenêtre.
 - `--lunar-smoke-test` : ouvre la fenêtre jusqu'à la première image, écrit
@@ -85,6 +95,7 @@ L'identifiant d'application est `fr.lunar`. LUNAR range sous cet identifiant :
 | `fixtures/` | Captures, matrices, labels et relevés WinAudit de test. |
 | `windows/npcap-sdk` | Bibliothèques d'import du SDK Npcap, pour l'édition des liens sous Windows. |
 | `docs/` | Format de matrice LFMS (`LFMS.md`), notes de plateforme gpui (`gpui-plateforme.md`). |
+| `docs/securite/` | Développement sécurisé (IEC 62443-4-1 et 4-2) : plan, contexte, menaces, exigences, applicabilité, standard de codage, guide de sécurité. |
 | `script/` | `build-windows-check.sh`, `ci/`, `e2e/`, `fuzz/`. |
 
 ## Vérifier
@@ -99,6 +110,10 @@ script/ci/tests/test-check-binary-is-passive.sh
 script/ci/check-binary-is-passive.sh target/release/lunar
 script/ci/tests/test-check-binary-glibc-floor.sh
 script/ci/tests/test-check-windows-npcap-delayload.sh
+script/ci/check-reproducible-build.sh  # deux compilations release, un seul binaire
+script/ci/tests/test-check-reproducible-build.sh
+script/ci/check-actions-pinned.sh      # actions de CI épinglées par SHA
+script/ci/check-traceability.py        # exigences de sécurité, menaces, preuves
 ```
 
 Le fuzzing (cargo-fuzz, toolchain nightly) est décrit dans
@@ -162,7 +177,18 @@ DBUS_SESSION_BUS_ADDRESS -u XAUTHORITY`).
   - garde-fous de release : le contrôle de passivité est éprouvé sur des
     binaires fabriqués pour émettre, qu'il doit refuser ; celui du plancher
     glibc, sur un binaire qui exige plus que le plancher donné ; celui de
-    `wpcap.dll`, sur des listes d'imports où elle est importée directement.
+    `wpcap.dll`, sur des listes d'imports où elle est importée directement ;
+  - build reproductible : le binaire release Linux est compilé deux fois de
+    zéro, sur place puis depuis une copie du dépôt dans un autre dossier, et
+    les deux binaires doivent être identiques
+    (`script/ci/check-reproducible-build.sh`), contrôle éprouvé lui aussi ;
+  - actions tierces épinglées par SHA
+    (`script/ci/check-actions-pinned.sh`), contrôle éprouvé lui aussi ;
+  - traçabilité des exigences de sécurité : chaque exigence de
+    `docs/securite/exigences.md` cite une preuve qui existe (test, script,
+    cible de fuzzing, job), chaque menace a une exigence ou un risque
+    résiduel déclaré (`script/ci/check-traceability.py`) ; la matrice est
+    publiée dans le résumé du run.
 - **`.github/workflows/release.yml`**, au push d'un tag `vX.Y.Z` égal à la
   version du workspace :
   - binaires release Linux et Windows, avec un smoke test pour chacun : sur
@@ -175,6 +201,9 @@ DBUS_SESSION_BUS_ADDRESS -u XAUTHORITY`).
     ainsi sans Npcap (`script/ci/check-windows-npcap-delayload.sh`) ;
   - plancher glibc du binaire Linux : aucun symbole au-delà de la glibc 2.35
     d'Ubuntu 22.04 (`script/ci/check-binary-glibc-floor.sh`) ;
+  - reconstruction du binaire Linux par un second runner, depuis un autre
+    dossier ; la release n'est pas publiée si le binaire de l'archive signée
+    n'est pas identique à cette reconstruction ;
   - archives `lunar-X.Y.Z-x86_64-linux-gnu.tar.gz` et
     `lunar-X.Y.Z-x86_64-windows.zip`, `SHA256SUMS` ;
   - SBOM CycloneDX 1.5 de chaque cible (`lunar-X.Y.Z-<cible>.cdx.json`) ;
@@ -211,6 +240,38 @@ cosign verify-blob lunar-0.2.0-x86_64-linux-gnu.tar.gz \
   --certificate-identity "https://github.com/LunarBreez/Lunar/.github/workflows/release.yml@refs/tags/v0.2.0" \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
+
+## Build reproductible
+
+Le binaire Linux est reproductible : les mêmes sources donnent le même
+exécutable, octet pour octet, quel que soit le dossier où le dépôt est cloné.
+
+```sh
+script/build-release.sh                 # la compilation de la release
+script/ci/check-reproducible-build.sh   # deux compilations, empreintes comparées
+```
+
+Ce qui le permet :
+
+- la toolchain figée (`rust-toolchain.toml`), le `Cargo.lock` et `vendor/` ;
+- les chemins absolus que rustc inscrit dans le binaire, ramenés à `/lunar`,
+  `/cargo` et `/rustc` par `script/build-release.sh` ;
+- la graine de `const-random` fixée dans `.cargo/config.toml` : sans elle,
+  `ahash` (tiré par gpui) tirait ses clés au hasard à chaque compilation.
+
+La CI le prouve à chaque push (job « Build reproductible »), et chaque
+release le reprouve entre deux runners avant de publier. Pour reconstruire
+le binaire d'une version : `script/build-release.sh` au tag de la version,
+sur Ubuntu 22.04, puis comparer son SHA-256 à celui des notes de release.
+
+Limites :
+
+- le système qui compile n'est pas fixé par le dépôt : l'éditeur de liens et
+  les bibliothèques système viennent de l'image `ubuntu-22.04` de GitHub, et
+  une autre image peut donner un autre binaire ;
+- le binaire Windows n'est pas prouvé reproductible ;
+- les archives `.tar.gz` et `.zip` portent des dates : c'est le binaire
+  qu'elles contiennent qui se compare, pas l'archive.
 
 ## Dépendances vendorisées
 
@@ -266,7 +327,7 @@ cargo vet regenerate imports      # rafraîchir les audits importés (réseau)
 
 - paquets `.deb` et NSIS ;
 - signature de code (Authenticode, signature hors ligne) ;
-- build reproductible.
+- build reproductible du binaire Windows.
 
 Le `Cargo.lock` est commité. libc 0.2.186, tokio 1.53.3 et mio 1.2.1 y sont
 figés volontairement : `xattr` 0.2.3, tiré par gpui, ne compile plus avec

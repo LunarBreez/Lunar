@@ -129,7 +129,10 @@ pub fn log_host_and_app_snapshot(paths: &AppPaths) {
     {
         use std::os::unix::fs::MetadataExt;
 
+        // SAFETY: geteuid ne prend aucun argument, ne modifie aucun état et
+        // n'échoue jamais.
         let uid = unsafe { libc::geteuid() };
+        // SAFETY: getegid, de même.
         let gid = unsafe { libc::getegid() };
         info!("--- Unix details ---");
         info!("EUID / EGID        : {} / {}", uid, gid);

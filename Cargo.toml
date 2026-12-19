@@ -17,11 +17,14 @@ license = "AGPL-3.0-only"
 version = "0.2.0"
 
 # Pas de panic évitable dans le code livré, documentation complète ;
-# clippy.toml autorise unwrap, expect et panic dans les tests.
+# clippy.toml autorise unwrap, expect et panic dans les tests. Tout bloc
+# `unsafe` porte un commentaire `SAFETY:` qui le justifie
+# (docs/securite/codage.md).
 [workspace.lints.rust]
 missing_docs = "warn"
 
 [workspace.lints.clippy]
+undocumented_unsafe_blocks = "warn"
 unwrap_used = "warn"
 expect_used = "warn"
 panic = "warn"

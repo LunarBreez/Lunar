@@ -3,6 +3,10 @@
 //!
 //! Le crate ne dépend d'aucune interface : le moteur, l'application et les
 //! tests le partagent.
+//!
+//! Il lit tous les fichiers non fiables : aucun `unsafe` n'y est admis.
+
+#![forbid(unsafe_code)]
 
 pub mod csv;
 pub mod graph;
