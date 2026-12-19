@@ -224,6 +224,19 @@ rattachements renvoient à l'IEC 62443-4-2 (FR, CR) ou à une pratique de la 4-1
 - **Preuves** : `ci:release.yml#linux`, `ci:release.yml#windows`, `ci:release.yml#sbom`,
   `ci:release.yml#assemble`, `ci:release.yml#finalize`.
 
+### EXI-SEC-021 — Le binaire Linux se reconstruit à l'identique
+
+- **Énoncé** : deux compilations release des mêmes sources, depuis deux dossiers différents,
+  donnent le même binaire Linux octet pour octet ; le binaire d'une archive publiée est identique
+  à sa reconstruction par un second runner.
+- **Rattachement** : pratiques SM-6 et SM-7.
+- **Menaces** : MEN-015, MEN-017.
+- **Preuves** : `script:script/ci/check-reproducible-build.sh` à chaque push
+  (`ci:ci.yml#reproductible`), éprouvé par
+  `script:script/ci/tests/test-check-reproducible-build.sh` (`ci:ci.yml#gardes`) ;
+  `ci:release.yml#reproduction`, comparé au binaire de l'archive signée par
+  `ci:release.yml#assemble`.
+
 ### EXI-SEC-018 — Toute dépendance livrée est connue, vendorisée et passée aux avis de sécurité
 
 - **Énoncé** : toute compilation prend ses dépendances dans `vendor/`, identique à ce que

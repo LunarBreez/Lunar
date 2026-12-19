@@ -11,3 +11,12 @@ replace-with = "vendored-sources"
 
 [source.vendored-sources]
 directory = "vendor"
+
+# Build reproductible : ahash (tiré par gpui, pour la méthode de saisie X11)
+# tire ses clés de hachage au hasard à la compilation, via const-random. Deux
+# compilations des mêmes sources donnaient donc deux binaires différents. La
+# graine est fixée : les clés sont les mêmes à chaque build. Elles ne servent
+# qu'à des tables internes au dialogue local avec le serveur X, jamais à des
+# données venues d'un fichier ou du réseau écouté.
+[env]
+CONST_RANDOM_SEED = "lunar"

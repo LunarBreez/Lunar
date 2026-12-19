@@ -87,8 +87,10 @@ jobs:
       - name: Toolchain Rust
         run: script/ci/install-toolchain.sh
 
+      # Compilation reproductible : chemins ramenés à des préfixes fixes
+      # (script/build-release.sh). Le job `reproduction` la rejoue ailleurs.
       - name: Compilation release
-        run: cargo build --release --locked -p lunar
+        run: script/build-release.sh
 
       # LUNAR écoute sans émettre : aucune primitive d'émission libpcap
       # importée, aucun client HTTP embarqué. Vérifié sur le binaire livré.
@@ -134,6 +136,44 @@ jobs:
         with:
           name: lunar-linux
           path: dist/*
+          if-no-files-found: error
+
+  # Reconstruction indépendante du binaire Linux : un autre runner, un autre
+  # dossier, aucune donnée reçue du job `linux`. Ce job ne signe et ne publie
+  # rien : il ne transmet que l'empreinte de son binaire, que `assemble`
+  # compare à celle du binaire de l'archive signée. Une release dont le
+  # binaire ne se reconstruit pas à l'identique n'est pas publiée.
+  reproduction:
+    name: Reconstruction Linux x86_64
+    needs: version
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: reconstruction
+
+      - name: Dépendances système
+        run: reconstruction/script/ci/install-linux-deps.sh
+
+      - name: Toolchain Rust
+        working-directory: reconstruction
+        run: script/ci/install-toolchain.sh
+
+      - name: Compilation release
+        run: reconstruction/script/build-release.sh
+
+      - name: Empreinte du binaire reconstruit
+        run: |
+          mkdir empreinte
+          sha256sum reconstruction/target/release/lunar | cut -d' ' -f1 >empreinte/lunar.sha256
+          cat empreinte/lunar.sha256
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reconstruction-linux
+          path: empreinte/lunar.sha256
           if-no-files-found: error
 
   windows:
@@ -266,7 +306,7 @@ jobs:
   # publication. Lecture seule : tourne aussi à blanc.
   assemble:
     name: Assemblage et vérification
-    needs: [version, linux, windows, sbom]
+    needs: [version, linux, reproduction, windows, sbom]
     runs-on: ubuntu-22.04
     timeout-minutes: 15
     permissions:
@@ -300,6 +340,29 @@ jobs:
           done
           [[ "$(find . -type f | wc -l)" -eq 8 ]] ||
             { echo "fichiers inattendus dans la release" >&2; exit 1; }
+
+      # Le nom de cet artefact ne commence pas par `lunar-` : il ne rejoint
+      # pas les fichiers de la release.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: reconstruction-linux
+          path: reconstruction
+
+      # Le binaire comparé est celui de l'archive signée, pas une copie
+      # restée sur le runner qui l'a construit.
+      - name: Binaire Linux identique à sa reconstruction
+        run: |
+          set -o pipefail
+          name="lunar-$LABEL-x86_64-linux-gnu"
+          shipped="$(tar -xzOf "dist/$name.tar.gz" "$name/lunar" | sha256sum | cut -d' ' -f1)"
+          rebuilt="$(cat reconstruction/lunar.sha256)"
+          echo "archive        : $shipped"
+          echo "reconstruction : $rebuilt"
+          [[ "$shipped" =~ ^[0-9a-f]{64}$ ]] ||
+            { echo "empreinte du binaire de l'archive illisible" >&2; exit 1; }
+          [[ "$shipped" == "$rebuilt" ]] ||
+            { echo "le binaire de l'archive ne se reconstruit pas à l'identique" >&2; exit 1; }
+          echo "LUNAR_SHA256=$shipped" >>"$GITHUB_ENV"
 
       - name: SHA256SUMS
         working-directory: dist
@@ -351,6 +414,11 @@ jobs:
             --certificate-identity "$IDENTITY" \\
             --certificate-oidc-issuer https://token.actions.githubusercontent.com
           \`\`\`
+
+          Le binaire Linux est reproductible : reconstruit par un second runner
+          depuis un autre dossier, il est identique octet pour octet (SHA-256
+          \`$LUNAR_SHA256\`). Pour le refaire : \`script/build-release.sh\` sur
+          Ubuntu 22.04, au tag de la version.
           EOF
           {
             if [[ "$REF_TYPE" == "tag" ]]; then

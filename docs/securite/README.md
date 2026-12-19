@@ -51,7 +51,7 @@ dans les [écarts connus](#écarts-connus).
 | SM-2 Responsabilités | Le mainteneur du dépôt tient tous les rôles : auteur, relecteur, validateur de release | Environnement `production` de GitHub |
 | SM-3 Applicabilité | Composant de type application logicielle | [Matrice d'applicabilité](applicabilite-4-2.md) |
 | SM-5 Périmètre | Ce dépôt : les quatre crates, les scripts, les workflows | `SECURITY.md`, « Périmètre » |
-| SM-6 Intégrité des fichiers | Sources des dépendances commitées et comparées à crates.io ; `Cargo.lock` commité ; toolchain figée | `vendor/`, `script/vendor.sh --verify`, `rust-toolchain.toml` |
+| SM-6 Intégrité des fichiers | Sources des dépendances commitées et comparées à crates.io ; `Cargo.lock` commité ; toolchain figée ; binaire Linux reproductible, reconstruit et comparé avant chaque publication (EXI-SEC-021) | `vendor/`, `script/vendor.sh --verify`, `rust-toolchain.toml`, `script/ci/check-reproducible-build.sh`, job `reproduction` de `release.yml` |
 | SM-7 Environnement de développement | Runners éphémères de GitHub ; jeton en lecture seule par défaut ; actions épinglées par SHA ; outils de CI épinglés par version et SHA-256 ; compilation hors ligne depuis `vendor/` ; détection de secrets au push | `ci.yml`, `release.yml`, `script/ci/install-*.sh`, `script/ci/check-actions-pinned.sh` |
 | SM-8 Clés privées | Aucune clé à protéger : signature Sigstore sans clé, liée à l'identité du workflow de release | `release.yml` |
 | SM-9 Composants tiers | Registre cargo-vet, avis RustSec par deux outils, licences et sources contrôlées, dépendances inutilisées refusées | `supply-chain/`, `deny.toml`, jobs `audits`, `deny`, `udeps` |
@@ -138,7 +138,7 @@ du dépôt ou de ses réglages, et cette liste se met à jour dans la même pull
 | Un seul mainteneur | SM-2, SVV-5 | Ni relecteur ni testeur indépendant de l'auteur |
 | Aucun test d'intrusion | SVV-4 | Les protections n'ont été éprouvées que par leur auteur |
 | Pas de délai cible de correction par gravité | DM-4, SUM-5 | Seuls l'accusé de réception et la qualification ont un délai |
-| Le build n'est pas reproductible | SM-6, SM-7 | La provenance est attestée, mais un tiers ne peut pas reconstruire le même binaire |
+| Le binaire Windows n'est pas prouvé reproductible ; l'image de build Linux n'est pas figée par le dépôt | SM-6, SM-7 | EXI-SEC-021 ne vaut que pour Linux, et pour une même image `ubuntu-22.04` de GitHub |
 | La plupart des dépendances sont exemptées d'audit | SM-9 | Une exemption accepte un crate sans l'avoir relu (MEN-016) |
 | Le fuzzing est borné à 90 s par cible, sans campagne continue | SVV-3 | Un défaut profond peut rester hors de portée |
 | L'arrêt de la capture à 250 000 flux n'a pas de test | CR 7.1 | MEN-002 repose sur une relecture |

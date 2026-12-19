@@ -49,6 +49,10 @@ prépare le poste ; sans elles, le niveau de sécurité atteint est inférieur �
    l'arrivée (`sha256sum -c --ignore-missing SHA256SUMS`).
 4. Extraire dans un dossier que seul un administrateur peut modifier.
 
+Le binaire Linux est reproductible : qui ne veut pas s'en remettre à la signature peut le
+reconstruire depuis les sources au tag de la version et comparer son empreinte à celle des notes
+de release ([README](../../README.md#build-reproductible)).
+
 ### Droit de capture sous Linux
 
 Ne lancez pas LUNAR avec `sudo`. Donnez au binaire le seul droit qu'il lui faut :

@@ -168,9 +168,11 @@ LUNAR pourrait leur donner.
 - **Scénario** : l'opérateur télécharge une archive modifiée, ou une archive qui ne vient pas de ce
   dépôt.
 - **Mesures** : signature Sigstore et attestation de provenance de chaque archive et de chaque
-  SBOM, vérifiées avant publication ; l'identité attendue du signataire est publiée.
-- **Exigences** : EXI-SEC-017. Risque résiduel : la vérification demande un accès au journal public
-  Sigstore ou une racine de confiance apportée à la main ; le build n'est pas reproductible.
+  SBOM, vérifiées avant publication ; l'identité attendue du signataire est publiée ; le binaire
+  Linux se reconstruit à l'identique depuis les sources.
+- **Exigences** : EXI-SEC-017, EXI-SEC-021. Risque résiduel : la vérification demande un accès au
+  journal public Sigstore ou une racine de confiance apportée à la main ; le binaire Windows n'est
+  pas prouvé reproductible.
 
 ### MEN-016 — Dépendance compromise ou vulnérable
 
@@ -189,6 +191,6 @@ LUNAR pourrait leur donner.
   construit, signé ou publié.
 - **Mesures** : actions épinglées par SHA, outils téléchargés à version et SHA-256 fixés, jeton en
   lecture seule sauf pour les jobs qui signent ou publient, publication derrière une validation
-  manuelle.
-- **Exigences** : EXI-SEC-020. Risque résiduel : la branche `main` n'est pas protégée et les commits
+  manuelle ; le binaire Linux publié est reconstruit par un second runner et comparé.
+- **Exigences** : EXI-SEC-020, EXI-SEC-021. Risque résiduel : la branche `main` n'est pas protégée et les commits
   ne sont pas signés (voir les écarts du [plan](README.md#écarts-connus)).
