@@ -23,6 +23,12 @@ Pour les bugs, les questions et les demandes d'évolution, ouvrez une
 pas d'issue publique : suivez la [politique de sécurité](SECURITY.md)
 (signalement privé).
 
+Le développement suit les pratiques de l'IEC 62443-4-1 et le produit est
+confronté aux exigences de l'IEC 62443-4-2 : contexte, modèle de menaces,
+exigences tracées jusqu'aux tests, guide de sécurité et écarts connus sont
+dans [`docs/securite/`](docs/securite/README.md). Avant d'installer LUNAR sur
+un poste de relevé, lisez le [guide de sécurité](docs/securite/guide.md).
+
 ## Construire et lancer
 
 Prérequis Linux :
@@ -85,6 +91,7 @@ L'identifiant d'application est `fr.lunar`. LUNAR range sous cet identifiant :
 | `fixtures/` | Captures, matrices, labels et relevés WinAudit de test. |
 | `windows/npcap-sdk` | Bibliothèques d'import du SDK Npcap, pour l'édition des liens sous Windows. |
 | `docs/` | Format de matrice LFMS (`LFMS.md`), notes de plateforme gpui (`gpui-plateforme.md`). |
+| `docs/securite/` | Développement sécurisé (IEC 62443-4-1 et 4-2) : plan, contexte, menaces, exigences, applicabilité, standard de codage, guide de sécurité. |
 | `script/` | `build-windows-check.sh`, `ci/`, `e2e/`, `fuzz/`. |
 
 ## Vérifier
@@ -99,6 +106,8 @@ script/ci/tests/test-check-binary-is-passive.sh
 script/ci/check-binary-is-passive.sh target/release/lunar
 script/ci/tests/test-check-binary-glibc-floor.sh
 script/ci/tests/test-check-windows-npcap-delayload.sh
+script/ci/check-actions-pinned.sh      # actions de CI épinglées par SHA
+script/ci/check-traceability.py        # exigences de sécurité, menaces, preuves
 ```
 
 Le fuzzing (cargo-fuzz, toolchain nightly) est décrit dans
@@ -162,7 +171,14 @@ DBUS_SESSION_BUS_ADDRESS -u XAUTHORITY`).
   - garde-fous de release : le contrôle de passivité est éprouvé sur des
     binaires fabriqués pour émettre, qu'il doit refuser ; celui du plancher
     glibc, sur un binaire qui exige plus que le plancher donné ; celui de
-    `wpcap.dll`, sur des listes d'imports où elle est importée directement.
+    `wpcap.dll`, sur des listes d'imports où elle est importée directement ;
+  - actions tierces épinglées par SHA
+    (`script/ci/check-actions-pinned.sh`), contrôle éprouvé lui aussi ;
+  - traçabilité des exigences de sécurité : chaque exigence de
+    `docs/securite/exigences.md` cite une preuve qui existe (test, script,
+    cible de fuzzing, job), chaque menace a une exigence ou un risque
+    résiduel déclaré (`script/ci/check-traceability.py`) ; la matrice est
+    publiée dans le résumé du run.
 - **`.github/workflows/release.yml`**, au push d'un tag `vX.Y.Z` égal à la
   version du workspace :
   - binaires release Linux et Windows, avec un smoke test pour chacun : sur

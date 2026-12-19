@@ -86,7 +86,7 @@ pub fn attach_parent_console() {
         /// Rattache le processus à la console d'un autre processus.
         fn AttachConsole(process_id: u32) -> i32;
     }
-    // SAFETY : appel Win32 sans pointeur ni état partagé ; un échec signifie
+    // SAFETY: appel Win32 sans pointeur ni état partagé ; un échec signifie
     // seulement l'absence de console parente.
     unsafe {
         AttachConsole(ATTACH_PARENT_PROCESS);

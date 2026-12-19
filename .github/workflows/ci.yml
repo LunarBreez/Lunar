@@ -249,3 +249,38 @@ jobs:
         run: script/ci/tests/test-check-binary-glibc-floor.sh
         env:
           REQUIRE_CC: "1"
+
+      # Chaîne de construction : une action désignée par un tag ou une
+      # branche peut changer sans que le dépôt change.
+      - name: Le contrôle d'épinglage refuse une action sans SHA
+        run: script/ci/tests/test-check-actions-pinned.sh
+
+      - name: Actions épinglées par SHA
+        run: script/ci/check-actions-pinned.sh
+
+  # Fil exigence -> menace -> preuve de docs/securite/ : chaque exigence de
+  # sécurité cite une preuve qui existe (test, script, cible de fuzzing, job),
+  # chaque menace a une exigence ou un risque résiduel déclaré. Un test
+  # renommé ou un job retiré casse le fil et fait échouer ce job.
+  tracabilite:
+    name: Traçabilité des exigences de sécurité
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Le contrôle de traçabilité refuse un fil rompu
+        run: script/ci/tests/test-check-traceability.sh
+
+      - name: Exigences, menaces et preuves
+        run: script/ci/check-traceability.py
+
+      - name: Matrice de traçabilité
+        run: |
+          {
+            echo "## Matrice de traçabilité"
+            echo
+            script/ci/check-traceability.py --matrix
+          } >>"$GITHUB_STEP_SUMMARY"

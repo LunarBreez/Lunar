@@ -2,6 +2,10 @@
 //!
 //! Aucun type GPUI ici : style et synchronisation du graphe, ForceAtlas2,
 //! investigation, synthèse HTML, filtre BPF, menus.
+//!
+//! Aucun `unsafe` n'y est admis.
+
+#![forbid(unsafe_code)]
 
 pub mod bpf;
 pub mod capture_config;
